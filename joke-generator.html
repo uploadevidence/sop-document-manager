@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Joke Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        .joke-display {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .joke-text {
+            font-size: 18px;
+            color: #333;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        .joke-category {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .loading {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+            transform: translateY(-2px);
+        }
+
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin: 30px 0;
+        }
+
+        .category-btn {
+            padding: 10px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s;
+        }
+
+        .category-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .category-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .joke-history {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+        }
+
+        .joke-history h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .history-item {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+            font-size: 13px;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .history-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .empty-history {
+            color: #999;
+            font-size: 14px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-label {
+            color: #999;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 6px;
+            margin: 15px 0;
+            border-left: 4px solid #c33;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 25px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .buttons {
+                flex-direction: column;
+            }
+
+            button {
+                min-width: 100%;
+            }
+
+            .categories {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>😂 Joke Generator</h1>
+                <p>Get random jokes to brighten your day!</p>
+            </div>
+
+            <div class="stat-box" style="border-left: 4px solid #27ae60; margin-bottom: 20px;">
+                <div class="stat-label">Total Jokes Loaded</div>
+                <div class="stat-value" id="jokeCount">0</div>
+            </div>
+
+            <div id="categorySection">
+                <p style="color: #666; margin-bottom: 10px; font-size: 14px;">Choose a category:</p>
+                <div class="categories" id="categories">
+                    <button class="category-btn active" onclick="selectCategory('any')">Any</button>
+                    <button class="category-btn" onclick="selectCategory('general')">General</button>
+                    <button class="category-btn" onclick="selectCategory('knock-knock')">Knock-knock</button>
+                    <button class="category-btn" onclick="selectCategory('programming')">Programming</button>
+                </div>
+            </div>
+
+            <div id="errorDisplay" class="error" style="display: none;"></div>
+
+            <div class="joke-display">
+                <div class="joke-text" id="jokeText">
+                    <div class="spinner"></div> Loading joke...
+                </div>
+            </div>
+
+            <div class="buttons">
+                <button class="btn-primary" onclick="getJoke()">😂 Get New Joke</button>
+                <button class="btn-success" onclick="copyJoke()">📋 Copy Joke</button>
+                <button class="btn-secondary" onclick="shareJoke()">📤 Share</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">Current Category</div>
+                    <div class="stat-value" id="currentCategory" style="color: #667eea; font-size: 14px; font-weight: normal;">Any</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Jokes This Session</div>
+                    <div class="stat-value" id="sessionCount">0</div>
+                </div>
+            </div>
+
+            <div class="joke-history">
+                <h3>📚 Recent Jokes</h3>
+                <div class="history-list" id="historyList">
+                    <div class="empty-history">No jokes yet. Get one to start!</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; font-size: 12px; color: #999;">
+                Powered by <a href="https://jokeapi.dev" target="_blank" style="color: #667eea;">JokeAPI</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentJoke = null;
+        let selectedCategory = 'any';
+        let jokeCount = 0;
+        let sessionCount = 0;
+        let jokeHistory = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            getJoke();
+        });
+
+        // Get joke from API
+        async function getJoke() {
+            const jokeText = document.getElementById('jokeText');
+            const errorDisplay = document.getElementById('errorDisplay');
+            
+            jokeText.innerHTML = '<div class="spinner"></div> Loading joke...';
+            errorDisplay.style.display = 'none';
+
+            try {
+                let url = 'https://v2.jokeapi.dev/joke/';
+                
+                if (selectedCategory === 'any') {
+                    url += 'Any';
+                } else if (selectedCategory === 'knock-knock') {
+                    url += 'Knock-knock';
+                } else if (selectedCategory === 'programming') {
+                    url += 'Programming';
+                } else if (selectedCategory === 'general') {
+                    url += 'General';
+                }
+
+                const response = await fetch(url + '?format=json');
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch joke');
+                }
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error('No jokes available for this category');
+                }
+
+                currentJoke = data;
+                jokeCount++;
+                sessionCount++;
+
+                displayJoke(data);
+                addToHistory(data);
+                updateStats();
+                saveToStorage();
+
+            } catch (error) {
+                jokeText.innerHTML = '😕 Unable to load joke. Please check your internet connection.';
+                errorDisplay.style.display = 'block';
+                errorDisplay.innerHTML = '⚠️ ' + error.message;
+            }
+        }
+
+        // Display joke
+        function displayJoke(joke) {
+            const jokeText = document.getElementById('jokeText');
+            
+            let jokeContent = '';
+            
+            if (joke.type === 'single') {
+                jokeContent = joke.joke;
+            } else if (joke.type === 'twopart') {
+                jokeContent = `<strong>${joke.setup}</strong><br><br>${joke.delivery}`;
+            }
+
+            jokeText.innerHTML = `
+                <div>
+                    <div class="joke-category">${joke.category}</div>
+                    <div style="margin-top: 15px;">${jokeContent}</div>
+                </div>
+            `;
+        }
+
+        // Add to history
+        function addToHistory(joke) {
+            let jokeText = '';
+            if (joke.type === 'single') {
+                jokeText = joke.joke;
+            } else if (joke.type === 'twopart') {
+                jokeText = `${joke.setup} - ${joke.delivery}`;
+            }
+
+            jokeHistory.unshift({
+                text: jokeText.substring(0, 100) + (jokeText.length > 100 ? '...' : ''),
+                category: joke.category,
+                time: new Date().toLocaleTimeString()
+            });
+
+            if (jokeHistory.length > 10) {
+                jokeHistory.pop();
+            }
+
+            updateHistory();
+        }
+
+        // Update history display
+        function updateHistory() {
+            const historyList = document.getElementById('historyList');
+            
+            if (jokeHistory.length === 0) {
+                historyList.innerHTML = '<div class="empty-history">No jokes yet. Get one to start!</div>';
+                return;
+            }
+
+            historyList.innerHTML = jokeHistory.map((item, idx) => `
+                <div class="history-item">
+                    <strong>${item.category}</strong> @ ${item.time}<br>
+                    ${item.text}
+                </div>
+            `).join('');
+        }
+
+        // Select category
+        function selectCategory(category) {
+            selectedCategory = category;
+            
+            // Update active button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            document.getElementById('currentCategory').textContent = 
+                category.charAt(0).toUpperCase() + category.slice(1);
+
+            getJoke();
+            saveToStorage();
+        }
+
+        // Copy joke
+        function copyJoke() {
+            if (!currentJoke) return;
+
+            let jokeText = '';
+            if (currentJoke.type === 'single') {
+                jokeText = currentJoke.joke;
+            } else if (currentJoke.type === 'twopart') {
+                jokeText = `${currentJoke.setup}\n\n${currentJoke.delivery}`;
+            }
+
+            navigator.clipboard.writeText(jokeText).then(() => {
+                alert('✅ Joke copied to clipboard!');
+            }).catch(() => {
+                alert('⚠️ Failed to copy. Please try again.');
+            });
+        }
+
+        // Share joke
+        function shareJoke() {
+            if (!currentJoke) return;
+
+            let jokeText = '';
+            if (currentJoke.type === 'single') {
+                jokeText = currentJoke.joke;
+            } else if (currentJoke.type === 'twopart') {
+                jokeText = `${currentJoke.setup}\n\n${currentJoke.delivery}`;
+            }
+
+            if (navigator.share) {
+                navigator.share({
+                    title: '😂 Funny Joke',
+                    text: jokeText
+                });
+            } else {
+                copyJoke();
+            }
+        }
+
+        // Update stats
+        function updateStats() {
+            document.getElementById('jokeCount').textContent = jokeCount;
+            document.getElementById('sessionCount').textContent = sessionCount;
+        }
+
+        // Save to localStorage
+        function saveToStorage() {
+            localStorage.setItem('jokeGeneratorData', JSON.stringify({
+                jokeCount,
+                sessionCount,
+                jokeHistory,
+                selectedCategory
+            }));
+        }
+
+        // Load from localStorage
+        function loadFromStorage() {
+            const data = localStorage.getItem('jokeGeneratorData');
+            if (data) {
+                const parsed = JSON.parse(data);
+                jokeCount = parsed.jokeCount || 0;
+                sessionCount = parsed.sessionCount || 0;
+                jokeHistory = parsed.jokeHistory || [];
+                selectedCategory = parsed.selectedCategory || 'any';
+
+                updateHistory();
+                updateStats();
+
+                // Update active category button
+                document.querySelectorAll('.category-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.textContent.toLowerCase().includes(selectedCategory.split('-')[0])) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
