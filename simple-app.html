@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOP Document Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 0;
+        }
+
+        header h1 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        main {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 0 0 8px 8px;
+        }
+
+        section {
+            padding: 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        section:last-child {
+            border-bottom: none;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 4px 0;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .documents-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .document-card {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .document-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+            background: white;
+        }
+
+        .document-card h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .document-card p {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .document-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #999;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .close:hover {
+            color: #333;
+        }
+
+        #detailContent {
+            padding: 30px;
+        }
+
+        .detail-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .detail-header h2 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .upload-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            border: 2px dashed #ddd;
+        }
+
+        .upload-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .revisions-section {
+            margin-top: 30px;
+        }
+
+        .revisions-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .revision-item {
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .revision-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .revision-version {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .revision-date {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .revision-file {
+            color: #667eea;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .revision-notes {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .revision-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #27ae60;
+            color: white;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            header, section {
+                padding: 20px;
+            }
+
+            .document-meta {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📋 SOP Document Manager</h1>
+            <p>Store and manage Standard Operating Procedures with version history</p>
+        </header>
+
+        <main>
+            <!-- Create New Document Section -->
+            <section class="create-section">
+                <h2>Create New Document</h2>
+                <div class="form-group">
+                    <input type="text" id="docTitle" placeholder="Document Title (e.g., Data Entry SOP)" required>
+                    <textarea id="docDescription" placeholder="Document Description (optional)"></textarea>
+                    <button onclick="createDocument()">Create Document</button>
+                </div>
+            </section>
+
+            <!-- Documents List -->
+            <section class="documents-section">
+                <h2>Documents</h2>
+                <div id="documentsList" class="documents-list">
+                    <p class="empty-state">📭 No documents yet. Create one to get started!</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Document Detail Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <button class="close" onclick="closeModal()">&times;</button>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Simple in-browser storage using localStorage
+        const STORAGE_KEY = 'sop_documents';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadDocuments);
+
+        // Get all documents
+        function getAllDocuments() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        // Save all documents
+        function saveDocuments(documents) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(documents));
+        }
+
+        // Create new document
+        function createDocument() {
+            const title = document.getElementById('docTitle').value.trim();
+            const description = document.getElementById('docDescription').value.trim();
+
+            if (!title) {
+                alert('Please enter a document title');
+                return;
+            }
+
+            const documents = getAllDocuments();
+            const newDoc = {
+                id: Date.now(),
+                title,
+                description,
+                created_at: new Date().toISOString(),
+                updated_at: new Date().toISOString(),
+                revisions: []
+            };
+
+            documents.push(newDoc);
+            saveDocuments(documents);
+
+            document.getElementById('docTitle').value = '';
+            document.getElementById('docDescription').value = '';
+
+            loadDocuments();
+            alert('✅ Document created successfully!');
+        }
+
+        // Load and display documents
+        function loadDocuments() {
+            const documents = getAllDocuments();
+            const listDiv = document.getElementById('documentsList');
+
+            if (documents.length === 0) {
+                listDiv.innerHTML = '<p class="empty-state">📭 No documents yet. Create one to get started!</p>';
+                return;
+            }
+
+            listDiv.innerHTML = documents.map(doc => `
+                <div class="document-card" onclick="viewDocument(${doc.id})">
+                    <h3>📄 ${escapeHtml(doc.title)}</h3>
+                    ${doc.description ? `<p>${escapeHtml(doc.description)}</p>` : ''}
+                    <div class="document-meta">
+                        <span>📊 Revisions: ${doc.revisions?.length || 0}</span>
+                        <span>⏰ Updated: ${formatDate(doc.updated_at)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // View document details
+        function viewDocument(docId) {
+            const documents = getAllDocuments();
+            const doc = documents.find(d => d.id === docId);
+
+            if (!doc) {
+                alert('Document not found');
+                return;
+            }
+
+            showDocumentModal(doc);
+        }
+
+        // Show document detail modal
+        function showDocumentModal(doc) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('detailContent');
+
+            let revisionsHtml = '';
+            if (doc.revisions && doc.revisions.length > 0) {
+                revisionsHtml = `
+                    <div class="revisions-section">
+                        <h3>📜 Revision History</h3>
+                        ${doc.revisions.map((rev, idx) => `
+                            <div class="revision-item">
+                                <div class="revision-header">
+                                    <span class="revision-version">Version ${rev.version}</span>
+                                    <span class="revision-date">${formatDate(rev.created_at)}</span>
+                                </div>
+                                <div class="revision-file">📎 ${escapeHtml(rev.filename)}</div>
+                                ${rev.change_notes ? `<div class="revision-notes"><strong>Notes:</strong> ${escapeHtml(rev.change_notes)}</div>` : ''}
+                                <div class="revision-actions">
+                                    <button class="btn-small btn-success" onclick="downloadRevision(${doc.id}, ${idx})">⬇️ Download</button>
+                                    ${idx === 0 ? `<span class="badge">Latest</span>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            content.innerHTML = `
+                <div class="detail-header">
+                    <h2>${escapeHtml(doc.title)}</h2>
+                    ${doc.description ? `<p>${escapeHtml(doc.description)}</p>` : ''}
+                    <div class="document-meta">
+                        <span>📅 Created: ${formatDate(doc.created_at)}</span>
+                        <span>✏️ Updated: ${formatDate(doc.updated_at)}</span>
+                    </div>
+                </div>
+
+                <div class="upload-section">
+                    <h3>📤 Upload New Revision</h3>
+                    <div class="form-group">
+                        <input type="file" id="revisionFile" required>
+                        <textarea id="changeNotes" placeholder="Change notes (what changed in this version?)" rows="2"></textarea>
+                        <input type="text" id="createdBy" placeholder="Your name (optional)" />
+                        <button onclick="uploadRevision(${doc.id})">📤 Upload Revision</button>
+                    </div>
+                </div>
+
+                ${revisionsHtml}
+
+                <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #eee;">
+                    <button class="btn-danger" onclick="deleteDocument(${doc.id})">🗑️ Delete Document</button>
+                </div>
+            `;
+
+            modal.classList.add('show');
+        }
+
+        // Upload new revision
+        function uploadRevision(docId) {
+            const fileInput = document.getElementById('revisionFile');
+            const changeNotes = document.getElementById('changeNotes').value.trim();
+            const createdBy = document.getElementById('createdBy').value.trim();
+
+            if (!fileInput.files.length) {
+                alert('Please select a file to upload');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const documents = getAllDocuments();
+                const doc = documents.find(d => d.id === docId);
+
+                if (!doc) {
+                    alert('Document not found');
+                    return;
+                }
+
+                if (!doc.revisions) doc.revisions = [];
+
+                const revision = {
+                    version: doc.revisions.length + 1,
+                    filename: file.name,
+                    file_data: e.target.result,
+                    change_notes: changeNotes,
+                    created_by: createdBy || 'Unknown',
+                    created_at: new Date().toISOString()
+                };
+
+                doc.revisions.unshift(revision);
+                doc.updated_at = new Date().toISOString();
+
+                saveDocuments(documents);
+
+                alert('✅ Revision uploaded successfully!');
+                fileInput.value = '';
+                document.getElementById('changeNotes').value = '';
+                document.getElementById('createdBy').value = '';
+                viewDocument(docId);
+            };
+
+            reader.readAsDataURL(file);
+        }
+
+        // Download revision
+        function downloadRevision(docId, revisionIdx) {
+            const documents = getAllDocuments();
+            const doc = documents.find(d => d.id === docId);
+
+            if (!doc || !doc.revisions[revisionIdx]) {
+                alert('Revision not found');
+                return;
+            }
+
+            const revision = doc.revisions[revisionIdx];
+            const link = document.createElement('a');
+            link.href = revision.file_data;
+            link.download = revision.filename;
+            link.click();
+        }
+
+        // Delete document
+        function deleteDocument(docId) {
+            if (!confirm('Are you sure you want to delete this document and all its revisions? This cannot be undone.')) {
+                return;
+            }
+
+            let documents = getAllDocuments();
+            documents = documents.filter(d => d.id !== docId);
+            saveDocuments(documents);
+
+            closeModal();
+            loadDocuments();
+            alert('✅ Document deleted successfully!');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('detailModal').classList.remove('show');
+        }
+
+        // Close modal on outside click
+        document.addEventListener('click', (e) => {
+            const modal = document.getElementById('detailModal');
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Utility functions
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '\"': '&quot;',
+                \"'\": '&#039;'
+            };
+            return text.replace(/[&<>\"']/g, m => map[m]);
+        }
+    </script>
+</body>
+</html>
